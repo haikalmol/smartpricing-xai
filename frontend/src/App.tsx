@@ -31,6 +31,7 @@ import {
   fetchPendingRecommendations,
   respondToRecommendation,
   updateServiceHpp,
+  updateService,
   createService,
   deleteService,
   fetchMerchant,
@@ -362,7 +363,8 @@ function SaranAI({
     );
   }
 
-  const hargaAsli = selectedService ? Number(selectedService.listed_price) : 0;
+  // Recommendations discount from normal_price (backend), so compare against that.
+  const hargaAsli = selectedService ? Number(selectedService.normal_price) : 0;
   const hargaSaran = recommendation ? Number(recommendation.suggested_price) : 0;
   const hppVal = selectedService ? Number(selectedService.hpp) : 0;
   const discountPct = hargaAsli > 0 ? Math.round(((hargaAsli - hargaSaran) / hargaAsli) * 100) : 0;
@@ -818,6 +820,47 @@ function InputHPP({
       .finally(() => setSaving(false));
   };
 
+  // "Ubah layanan" form: name + harga normal via PUT /services/{id}.
+  const [editName, setEditName] = useState("");
+  const [editNormal, setEditNormal] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
+  const [editSaved, setEditSaved] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selectedService) {
+      setEditName(selectedService.name);
+      setEditNormal(formatRupiah(Number(selectedService.normal_price)));
+      setEditError(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedService?.id, selectedService?.name, selectedService?.normal_price]);
+
+  const editNormalNum = parseInt(editNormal.replace(/./g, ""), 10) || 0;
+  const savedHpp = selectedService ? Number(selectedService.hpp) : 0;
+
+  const handleEditSave = () => {
+    if (!selectedService || editSaving) return;
+    if (editName.trim().length === 0) return setEditError("Nama layanan wajib diisi.");
+    if (editNormalNum <= 0) return setEditError("Harga normal harus lebih dari 0.");
+    if (editNormalNum < savedHpp) return setEditError("Harga normal tidak boleh di bawah HPP.");
+    // Send only what changed, so a name-only edit never touches prices.
+    const payload: { name?: string; normal_price?: number } = {};
+    if (editName.trim() !== selectedService.name) payload.name = editName.trim();
+    if (editNormalNum !== Number(selectedService.normal_price)) payload.normal_price = editNormalNum;
+    if (Object.keys(payload).length === 0) return setEditError("Tidak ada perubahan untuk disimpan.");
+    setEditSaving(true);
+    setEditError(null);
+    updateService(selectedService.id, payload)
+      .then(() => {
+        setEditSaved(true);
+        onSaved();
+        setTimeout(() => setEditSaved(false), 2500);
+      })
+      .catch((err: Error) => setEditError(err.message))
+      .finally(() => setEditSaving(false));
+  };
+
   const noServices = services.length === 0;
 
   return (
@@ -885,22 +928,68 @@ function InputHPP({
           </div>
         </div>
 
-        {/* Harga Normal — read-only, no PUT endpoint for listed_price yet */}
-        <div>
-          <label className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider mb-2 block">
-            Harga Normal Saat Ini
-          </label>
-          <div className="flex items-center bg-muted/50 border border-border rounded-2xl overflow-hidden">
-            <span className="px-4 py-3.5 text-[14px] font-bold text-muted-foreground border-r border-border bg-muted/50 min-w-[52px] text-center flex-shrink-0">
-              Rp
-            </span>
+        {/* Harga normal vs harga saat ini — shown separately, since approving a
+            recommendation changes only harga saat ini. */}
+        {selectedService && (
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="bg-muted/50 border border-border rounded-2xl px-3.5 py-3">
+              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Harga normal</p>
+              <p className="text-[15px] font-bold text-foreground mt-0.5">Rp {formatRupiah(Number(selectedService.normal_price))}</p>
+            </div>
+            <div className="bg-muted/50 border border-border rounded-2xl px-3.5 py-3">
+              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Harga saat ini</p>
+              <p className="text-[15px] font-bold text-foreground mt-0.5">Rp {formatRupiah(hargaNum)}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Ubah layanan */}
+        <div className="bg-card border border-border rounded-2xl px-4 py-4 space-y-3">
+          <p className="text-[13px] font-bold text-foreground">Ubah layanan</p>
+          {editError && <ErrorBanner message={editError} />}
+          <div>
+            <label htmlFor="edit-name" className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider mb-2 block">
+              Nama layanan
+            </label>
             <input
-              value={formatRupiah(hargaNum)}
-              readOnly
-              disabled
-              className="flex-1 px-4 py-3.5 text-[15px] font-semibold text-foreground bg-transparent focus:outline-none"
+              id="edit-name"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              type="text"
+              className="w-full bg-card border border-border rounded-2xl px-4 py-3.5 text-[15px] font-semibold text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"
             />
           </div>
+          <div>
+            <label htmlFor="edit-normal" className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider mb-2 block">
+              Harga normal
+            </label>
+            <div className="flex items-center bg-card border border-border rounded-2xl overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition-all">
+              <span className="px-4 py-3.5 text-[14px] font-bold text-muted-foreground border-r border-border bg-muted/50 min-w-[52px] text-center flex-shrink-0">
+                Rp
+              </span>
+              <input
+                id="edit-normal"
+                value={editNormal}
+                onChange={(e) => setEditNormal(e.target.value)}
+                type="text"
+                inputMode="numeric"
+                placeholder="0"
+                className="flex-1 px-4 py-3.5 text-[15px] font-semibold text-foreground bg-transparent focus:outline-none"
+              />
+            </div>
+            <p className="text-[11.5px] text-muted-foreground mt-1.5">
+              Dasar perhitungan saran AI. Mengubahnya akan membatalkan saran yang belum direspons.
+            </p>
+          </div>
+          <button
+            onClick={handleEditSave}
+            disabled={editSaving}
+            className={`w-full font-bold rounded-2xl py-3.5 text-[14.5px] transition-all flex items-center justify-center gap-2 min-h-[48px] active:scale-[0.98] disabled:opacity-60 ${
+              editSaved ? "bg-green-600 text-white" : "border-2 border-primary text-primary hover:bg-primary/5"
+            }`}
+          >
+            {editSaved ? <><Check size={17} />Layanan Tersimpan!</> : editSaving ? "Menyimpan..." : "Simpan Perubahan"}
+          </button>
         </div>
 
         {/* HPP Field */}

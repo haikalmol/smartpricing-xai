@@ -34,6 +34,7 @@ export interface Service {
   merchant_id: number;
   name: string;
   listed_price: string;
+  normal_price: string;
   hpp: string;
 }
 
@@ -164,6 +165,16 @@ export function createService(payload: {
 
 export function deleteService(serviceId: number): Promise<void> {
   return request(`/services/${serviceId}`, { method: "DELETE" });
+}
+
+export function updateService(
+  serviceId: number,
+  payload: { name?: string; normal_price?: number; listed_price?: number },
+): Promise<Service> {
+  return request(`/services/${serviceId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 export function updateServiceHpp(serviceId: number, hpp: number): Promise<Service> {
