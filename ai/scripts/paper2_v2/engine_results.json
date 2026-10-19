@@ -1,0 +1,315 @@
+{
+ "original_grid_189": {
+  "label": "Clear/Clouds/Rain x 3 calendars x density 0-20",
+  "scenarios": 189,
+  "distinct_input_classes": 18,
+  "zero_discount": 108,
+  "clipped_low": 90,
+  "clipped_high": 0,
+  "max_raw": 21.0,
+  "ties": 39,
+  "sign_conflicts": 24,
+  "reason_shown_but_net_zero": 9,
+  "no_signal_message": 0,
+  "no_signal_message_delta": [],
+  "coverage_mean": 0.583,
+  "coverage_min": 0.357,
+  "coverage_full_share": 0.143
+ },
+ "full_grid": {
+  "label": "all 7 weather rules x 3 calendars x density 0-20",
+  "scenarios": 441,
+  "distinct_input_classes": 45,
+  "zero_discount": 168,
+  "clipped_low": 135,
+  "clipped_high": 0,
+  "max_raw": 23.0,
+  "ties": 72,
+  "sign_conflicts": 60,
+  "reason_shown_but_net_zero": 24,
+  "no_signal_message": 9,
+  "no_signal_message_delta": [
+   5.0
+  ],
+  "coverage_mean": 0.614,
+  "coverage_min": 0.357,
+  "coverage_full_share": 0.194
+ },
+ "full_grid_no_snow": {
+  "label": "without Snow",
+  "scenarios": 378,
+  "distinct_input_classes": 45,
+  "zero_discount": 162,
+  "clipped_low": 129,
+  "clipped_high": 0,
+  "max_raw": 23.0,
+  "ties": 51,
+  "sign_conflicts": 48,
+  "reason_shown_but_net_zero": 15,
+  "no_signal_message": 9,
+  "no_signal_message_delta": [
+   5.0
+  ],
+  "coverage_mean": 0.62,
+  "coverage_min": 0.357,
+  "coverage_full_share": 0.203
+ },
+ "conflict_examples": [
+  {
+   "weather": "Thunderstorm",
+   "calendar": "weekend",
+   "density": 15,
+   "pw": 12.0,
+   "pc": -5.0,
+   "pd": -8.0,
+   "raw": 4.0,
+   "delta": 4.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "weekend",
+   "density": 16,
+   "pw": 12.0,
+   "pc": -5.0,
+   "pd": -8.0,
+   "raw": 4.0,
+   "delta": 4.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "weekend",
+   "density": 17,
+   "pw": 12.0,
+   "pc": -5.0,
+   "pd": -8.0,
+   "raw": 4.0,
+   "delta": 4.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "weekend",
+   "density": 18,
+   "pw": 12.0,
+   "pc": -5.0,
+   "pd": -8.0,
+   "raw": 4.0,
+   "delta": 4.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "weekend",
+   "density": 19,
+   "pw": 12.0,
+   "pc": -5.0,
+   "pd": -8.0,
+   "raw": 4.0,
+   "delta": 4.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "weekend",
+   "density": 20,
+   "pw": 12.0,
+   "pc": -5.0,
+   "pd": -8.0,
+   "raw": 4.0,
+   "delta": 4.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "holiday",
+   "density": 15,
+   "pw": 12.0,
+   "pc": -10.0,
+   "pd": -8.0,
+   "raw": -1.0,
+   "delta": 0.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "holiday",
+   "density": 16,
+   "pw": 12.0,
+   "pc": -10.0,
+   "pd": -8.0,
+   "raw": -1.0,
+   "delta": 0.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "holiday",
+   "density": 17,
+   "pw": 12.0,
+   "pc": -10.0,
+   "pd": -8.0,
+   "raw": -1.0,
+   "delta": 0.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "holiday",
+   "density": 18,
+   "pw": 12.0,
+   "pc": -10.0,
+   "pd": -8.0,
+   "raw": -1.0,
+   "delta": 0.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "holiday",
+   "density": 19,
+   "pw": 12.0,
+   "pc": -10.0,
+   "pd": -8.0,
+   "raw": -1.0,
+   "delta": 0.0,
+   "dominant": "weather"
+  },
+  {
+   "weather": "Thunderstorm",
+   "calendar": "holiday",
+   "density": 20,
+   "pw": 12.0,
+   "pc": -10.0,
+   "pd": -8.0,
+   "raw": -1.0,
+   "delta": 0.0,
+   "dominant": "weather"
+  }
+ ],
+ "shapley_on_engine": {
+  "scenarios": 378,
+  "baseline_E_f": 5.484,
+  "max_additivity_error": 1.7763568394002505e-15,
+  "unclipped_scenarios": 249,
+  "max_dev_from_centered_points_unclipped": 4.1257,
+  "clipped_scenarios": 129,
+  "mean_dev_clipped": 4.415,
+  "max_dev_clipped": 6.029,
+  "top_factor_disagrees_with_displayed": 210
+ },
+ "weight_perturbation": {
+  "scenarios": 378,
+  "draws": 2000,
+  "mean_abs_change_pp": {
+   "median": 0.687,
+   "p95": 1.111
+  },
+  "share_delta_change_ge1pp": {
+   "median": 0.302,
+   "p95": 0.468
+  },
+  "share_reason_change": {
+   "median": 0.103,
+   "p95": 0.198
+  },
+  "share_zero_flip": {
+   "median": 0.063,
+   "p95": 0.103
+  },
+  "one_at_a_time": {
+   "Thunderstormx0.8": {
+    "delta_changed": 0.151,
+    "reason_changed": 0.056
+   },
+   "Thunderstormx1.2": {
+    "delta_changed": 0.167,
+    "reason_changed": 0.0
+   },
+   "Rainx0.8": {
+    "delta_changed": 0.151,
+    "reason_changed": 0.056
+   },
+   "Rainx1.2": {
+    "delta_changed": 0.151,
+    "reason_changed": 0.0
+   },
+   "Drizzlex0.8": {
+    "delta_changed": 0.135,
+    "reason_changed": 0.032
+   },
+   "Drizzlex1.2": {
+    "delta_changed": 0.151,
+    "reason_changed": 0.0
+   },
+   "Cloudsx0.8": {
+    "delta_changed": 0.056,
+    "reason_changed": 0.024
+   },
+   "Cloudsx1.2": {
+    "delta_changed": 0.032,
+    "reason_changed": 0.032
+   },
+   "Clearx0.8": {
+    "delta_changed": 0.056,
+    "reason_changed": 0.024
+   },
+   "Clearx1.2": {
+    "delta_changed": 0.032,
+    "reason_changed": 0.032
+   },
+   "weekendx0.8": {
+    "delta_changed": 0.238,
+    "reason_changed": 0.0
+   },
+   "weekendx1.2": {
+    "delta_changed": 0.198,
+    "reason_changed": 0.095
+   },
+   "holidayx0.8": {
+    "delta_changed": 0.151,
+    "reason_changed": 0.056
+   },
+   "holidayx1.2": {
+    "delta_changed": 0.135,
+    "reason_changed": 0.056
+   },
+   "dhighx0.8": {
+    "delta_changed": 0.095,
+    "reason_changed": 0.0
+   },
+   "dhighx1.2": {
+    "delta_changed": 0.079,
+    "reason_changed": 0.032
+   },
+   "dlowx0.8": {
+    "delta_changed": 0.254,
+    "reason_changed": 0.079
+   },
+   "dlowx1.2": {
+    "delta_changed": 0.254,
+    "reason_changed": 0.0
+   },
+   "BASEx0.8": {
+    "delta_changed": 0.571,
+    "reason_changed": 0.0
+   },
+   "BASEx1.2": {
+    "delta_changed": 0.659,
+    "reason_changed": 0.0
+   }
+  }
+ },
+ "hpp_binding": {
+  "0.50": 0.0,
+  "0.60": 0.0,
+  "0.70": 0.0,
+  "0.75": 0.0,
+  "0.80": 0.032,
+  "0.85": 0.103,
+  "0.90": 0.238,
+  "0.95": 0.405,
+  "0.99": 0.524
+ }
+}
