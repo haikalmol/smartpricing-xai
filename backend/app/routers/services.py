@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_merchant
 from app.database import get_db
 from app.models import Merchant, Service
+from app.recommendation import expire_pending
 from app.schemas import ServiceCreate, ServiceHppUpdate, ServiceOut
 
 router = APIRouter(prefix="/services", tags=["services"])
@@ -45,6 +46,9 @@ def update_hpp(
     if service is None or service.merchant_id != current_merchant.id:
         raise HTTPException(status_code=404, detail="Layanan tidak ditemukan")
     service.hpp = payload.hpp
+    # A pending suggestion was clamped against the OLD HPP and may now sit
+    # below the new floor -- expire it so it can never be approved.
+    expire_pending(db, service.id)
     db.commit()
     db.refresh(service)
     return service

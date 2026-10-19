@@ -20,6 +20,7 @@ import {
   FileText,
   Edit3,
   CheckCircle,
+  AlertTriangle,
   TrendingUp,
   Sparkles,
   Trash2,
@@ -494,12 +495,21 @@ function SaranAI({
 
                   <p className="text-[15.5px] font-bold text-foreground leading-[1.45] mb-3">{judul}</p>
 
-                  <div className="flex items-start gap-2 bg-green-50 border border-green-200 rounded-xl px-3 py-2.5 mb-3">
-                    <CheckCircle size={15} className="text-green-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-[12.5px] text-green-800 leading-snug">
-                      <span className="font-bold">Aman:</span> Harga rekomendasi (Rp {formatRupiah(hargaSaran)}) tetap di atas HPP (Rp {formatRupiah(hppVal)}).
-                    </p>
-                  </div>
+                  {hargaSaran >= hppVal ? (
+                    <div className="flex items-start gap-2 bg-green-50 border border-green-200 rounded-xl px-3 py-2.5 mb-3">
+                      <CheckCircle size={15} className="text-green-600 flex-shrink-0 mt-0.5" />
+                      <p className="text-[12.5px] text-green-800 leading-snug">
+                        <span className="font-bold">Aman:</span> Harga rekomendasi (Rp {formatRupiah(hargaSaran)}) tetap di atas HPP (Rp {formatRupiah(hppVal)}).
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5 mb-3">
+                      <AlertTriangle size={15} className="text-red-600 flex-shrink-0 mt-0.5" />
+                      <p className="text-[12.5px] text-red-800 leading-snug">
+                        <span className="font-bold">Peringatan:</span> Harga rekomendasi (Rp {formatRupiah(hargaSaran)}) di bawah HPP (Rp {formatRupiah(hppVal)}). Rekomendasi ini tidak bisa disetujui, muat ulang halaman untuk saran baru.
+                      </p>
+                    </div>
+                  )}
 
                   <div className="mb-4 space-y-1.5">
                     <div className="flex justify-between items-center">

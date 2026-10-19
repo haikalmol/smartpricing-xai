@@ -59,6 +59,11 @@ class RecommendationStatus(str, enum.Enum):
     pending = "pending"
     approved = "approved"
     rejected = "rejected"
+    # Set by the server, never by the merchant: a pending recommendation whose
+    # suggested_price fell below the service's HPP (HPP raised after it was
+    # generated). Expired rows can't be approved -- the HPP floor has to hold
+    # at approval time, not only at generation time.
+    expired = "expired"
 
 
 class Recommendation(Base):

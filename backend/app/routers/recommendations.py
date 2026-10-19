@@ -29,6 +29,12 @@ def current_recommendation(
         .order_by(Recommendation.created_at.desc())
         .first()
     )
+    if recommendation is not None and recommendation.suggested_price < service.hpp:
+        # Defence in depth on top of update_hpp's expiry: never hand out a
+        # pending suggestion that's below the CURRENT HPP floor.
+        recommendation.status = RecommendationStatus.expired
+        db.commit()
+        recommendation = None
     if recommendation is None:
         # A recommendation computed against a guessed/default location is the
         # same bug as always using Banda Aceh's centroid -- refuse instead.
@@ -107,6 +113,13 @@ def respond_recommendation(
         raise HTTPException(status_code=404, detail="Rekomendasi tidak ditemukan")
     if recommendation.status != RecommendationStatus.pending:
         raise HTTPException(status_code=409, detail="Rekomendasi sudah direspons")
+    if payload.status == "approved" and recommendation.suggested_price < recommendation.service.hpp:
+        # HPP floor is checked at approval time, against the HPP as it is NOW.
+        raise HTTPException(
+            status_code=409,
+            detail="Harga rekomendasi sudah di bawah HPP terbaru dan tidak bisa disetujui. "
+                   "Muat ulang untuk mendapatkan rekomendasi baru.",
+        )
 
     recommendation.status = RecommendationStatus(payload.status)
     recommendation.responded_at = datetime.now(timezone.utc)
