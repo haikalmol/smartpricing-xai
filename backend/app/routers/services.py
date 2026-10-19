@@ -45,9 +45,12 @@ def update_service(
     service = db.get(Service, service_id)
     if service is None or service.merchant_id != current_merchant.id or not service.is_active:
         raise HTTPException(status_code=404, detail="Layanan tidak ditemukan")
+    # Only prices actually sent are checked, so a name-only edit can never be
+    # rejected. Equal to HPP is allowed: an approved suggestion clamped to HPP
+    # leaves listed_price == hpp.
     for price in (payload.normal_price, payload.listed_price):
-        if price is not None and price <= service.hpp:
-            raise HTTPException(status_code=422, detail="Harga harus lebih tinggi dari HPP")
+        if price is not None and price < service.hpp:
+            raise HTTPException(status_code=422, detail="Harga tidak boleh di bawah HPP")
     if payload.normal_price is not None and payload.normal_price != service.normal_price:
         # Pending suggestion's discount was computed off the old normal price.
         expire_pending(db, service.id)
