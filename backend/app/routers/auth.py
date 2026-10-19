@@ -1,3 +1,6 @@
+import logging
+
+import requests
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -9,11 +12,19 @@ from app.models import Merchant
 from app.schemas import LoginRequest, RegisterRequest, TokenOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+log = logging.getLogger(__name__)
 
 
 @router.post("/register", response_model=TokenOut, status_code=201)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
-    geocoded = geocode_location(payload.location)
+    try:
+        geocoded = geocode_location(payload.location)
+    except (requests.RequestException, KeyError, ValueError):
+        # Geoapify down/misconfigured must not block sign-up: lat/lon stay
+        # NULL, same as an unresolvable address -- merchant can fix it later
+        # via the Google Maps link in Akun.
+        log.warning("Geocoding failed at registration, storing NULL lat/lon", exc_info=True)
+        geocoded = None
     merchant = Merchant(
         name=payload.name,
         business_name=payload.business_name,
