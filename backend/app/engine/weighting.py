@@ -13,10 +13,12 @@ mock signals. `fetch_weather` / `fetch_density` do the actual API calls and
 import logging
 import os
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional
+from zoneinfo import ZoneInfo
 
+import holidays
 import requests
 
 # app.recommendation -> app.models -> app.database, which loads .env at import
@@ -27,16 +29,9 @@ BASE_DISCOUNT_PCT = Decimal(5)
 MIN_DISCOUNT_PCT = Decimal(0)
 MAX_DISCOUNT_PCT = Decimal(25)
 
-# TODO(Stage E+): moveable holidays (Idul Fitri, Idul Adha, Isra Mikraj, Nyepi,
-# waktu ibadah, dll.) depend on a lunar/lunisolar calendar and need a real
-# calendar API — not safe to hardcode. This list only covers fixed-date
-# national holidays, enough for MVP demo purposes.
-NATIONAL_HOLIDAYS_2026 = {
-    date(2026, 1, 1): "Tahun Baru Masehi",
-    date(2026, 5, 1): "Hari Buruh",
-    date(2026, 8, 17): "Hari Kemerdekaan RI",
-    date(2026, 12, 25): "Hari Raya Natal",
-}
+# Every business-logic "today" is Aceh's local date, not the server's: Render
+# runs in UTC, so 00:00-07:00 WIB would otherwise land on the previous day.
+WIB = ZoneInfo("Asia/Jakarta")
 
 _WEATHER_RULES = {
     # OpenWeather "main" category -> (discount points, impact clause in Bahasa Indonesia)
@@ -142,8 +137,17 @@ def fetch_density(lat: float, lon: float, radius_m: int = 2000) -> DensitySignal
         return DENSITY_UNAVAILABLE
 
 
+def local_date(now: Optional[datetime] = None) -> date:
+    """Today's date in WIB. `now` must be timezone-aware (injectable for tests)."""
+    return (now or datetime.now(timezone.utc)).astimezone(WIB).date()
+
+
 def check_calendar(on_date: date) -> CalendarSignal:
-    holiday_name = NATIONAL_HOLIDAYS_2026.get(on_date)
+    # Indonesian national holidays incl. lunar ones (Idul Fitri, Idul Adha,
+    # Maulid, Isra Mikraj, Nyepi, ...) for any year. Future Islamic dates are
+    # the package's estimates ("(perkiraan)") until the government SKB is out.
+    # ponytail: no cuti bersama and no waktu ibadah -- add if the paper needs them.
+    holiday_name = holidays.country_holidays("ID", years=on_date.year).get(on_date)
     return CalendarSignal(
         is_holiday=holiday_name is not None,
         holiday_name=holiday_name,
@@ -243,7 +247,7 @@ def generate_recommendation(
 ) -> WeightingResult:
     weather = fetch_weather(lat, lon)
     density = fetch_density(lat, lon)
-    calendar = check_calendar(on_date or date.today())
+    calendar = check_calendar(on_date or local_date())
     result = compute_recommendation(listed_price, hpp, weather, density, calendar, location_label)
 
     notes = []

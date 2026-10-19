@@ -138,7 +138,7 @@ def test_holiday_lookup_is_date_exact():
 
     signal = check_calendar(date(2026, 8, 17))
     assert signal.is_holiday is True
-    assert signal.holiday_name == "Hari Kemerdekaan RI"
+    assert signal.holiday_name == "Hari Kemerdekaan Republik Indonesia"  # name from the holidays package
 
     signal = check_calendar(date(2026, 8, 18))
     assert signal.is_holiday is False
