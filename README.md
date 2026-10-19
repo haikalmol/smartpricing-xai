@@ -98,6 +98,33 @@ Full details (dataset, limitations, how to reproduce each stage) are in
 model here is validated against external Bali data, not Aceh data, and does
 not cover the motorbike-rental / tour-guide categories.
 
+### Reproducing the paper analyses
+
+From `ai/` with its venv active (dataset download steps are in
+[ai/README.md](./ai/README.md)), run in this order:
+
+```bash
+python scripts/train_price_model.py        # XGBoost model on the external Bali dataset
+python scripts/generate_shap_figures.py    # SHAP summary/waterfall figures + shap_values.csv
+python scripts/sensitivity_analysis.py     # sweeps the live rule-based compute_recommendation()
+```
+
+Outputs land in `ai/outputs/figures/` and `ai/outputs/tables/`.
+`sensitivity_analysis.py` imports `backend/app/engine/weighting.py` directly,
+so it always analyses the exact scoring function the app runs.
+
+Paper 2 (v2) analyses live in `ai/scripts/paper2_v2/` and are run **from the
+repo root**, passing the repo root as the only argument. Each script writes
+its results next to itself, overwriting the committed copies:
+
+```bash
+python ai/scripts/paper2_v2/engine_analysis.py .    # rule-engine grid, Shapley check, weight perturbation, HPP binding -> engine_results.json, engine_grid.csv (stdlib + backend only)
+python ai/scripts/paper2_v2/latency_analysis.py .   # rule engine vs XGBoost+TreeSHAP latency -> latency_results.json (needs the ai/ venv and ai/models/xgb_model.pkl from train_price_model.py)
+```
+
+On Windows, `engine_results.json` is rewritten with CRLF line endings; its
+content is identical to the committed file (`git diff` shows no change).
+
 ## Backend architecture
 
 ```

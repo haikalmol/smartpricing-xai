@@ -34,6 +34,7 @@ export interface Service {
   merchant_id: number;
   name: string;
   listed_price: string;
+  normal_price: string;
   hpp: string;
 }
 
@@ -43,9 +44,10 @@ export interface Recommendation {
   suggested_price: string;
   rationale_text: string;
   weather_snapshot_json: Record<string, unknown> | null;
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "approved" | "rejected" | "expired";
   created_at: string;
   responded_at: string | null;
+  previous_price: string | null;
 }
 
 export interface PendingRecommendation {
@@ -163,6 +165,16 @@ export function createService(payload: {
 
 export function deleteService(serviceId: number): Promise<void> {
   return request(`/services/${serviceId}`, { method: "DELETE" });
+}
+
+export function updateService(
+  serviceId: number,
+  payload: { name?: string; normal_price?: number; listed_price?: number },
+): Promise<Service> {
+  return request(`/services/${serviceId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 export function updateServiceHpp(serviceId: number, hpp: number): Promise<Service> {

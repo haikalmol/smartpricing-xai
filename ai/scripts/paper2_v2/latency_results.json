@@ -1,0 +1,65 @@
+{
+ "rule_engine_per_request": {
+  "n": 10000,
+  "median_ms": 0.0037,
+  "p95_ms": 0.004,
+  "mean_ms": 0.0038
+ },
+ "xgb_predict_only": {
+  "n": 1000,
+  "median_ms": 6.5593,
+  "p95_ms": 7.6652,
+  "mean_ms": 6.6759
+ },
+ "xgb_predict_plus_treeshap": {
+  "n": 1000,
+  "median_ms": 13.6894,
+  "p95_ms": 15.6162,
+  "mean_ms": 13.9031
+ },
+ "n_features": 49,
+ "n_rows": 444,
+ "cold_import_rule_engine": {
+  "runs": 10,
+  "median_s": 1.046,
+  "sd_s": 0.252
+ },
+ "cold_import_ml_stack_plus_model": {
+  "runs": 10,
+  "median_s": 2.591,
+  "sd_s": 0.121
+ },
+ "treeshap_max_additivity_error_log1p": 8.58306884765625e-06,
+ "waterfall_examples": {
+  "384": {
+   "pred_log1p": 15.794,
+   "pred_idr": 7234663,
+   "actual_idr": 28550000.0,
+   "ratio_pred_over_actual": 0.25
+  },
+  "147": {
+   "pred_log1p": 14.693,
+   "pred_idr": 2403860,
+   "actual_idr": 1326097.0,
+   "ratio_pred_over_actual": 1.81
+  },
+  "56": {
+   "pred_log1p": 12.326,
+   "pred_idr": 225379,
+   "actual_idr": 89071.0,
+   "ratio_pred_over_actual": 2.53
+  }
+ },
+ "model_params": {
+  "colsample_bytree": 0.8,
+  "learning_rate": 0.05,
+  "max_depth": 3,
+  "n_estimators": 105,
+  "subsample": 0.8
+ },
+ "versions": {
+  "python": "3.10.12",
+  "xgboost": "2.1.4",
+  "shap": "0.49.1"
+ }
+}

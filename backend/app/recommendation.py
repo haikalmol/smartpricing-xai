@@ -1,6 +1,8 @@
 from decimal import Decimal
 from typing import Optional
 
+from sqlalchemy.orm import Session
+
 from app.models import Recommendation, RecommendationStatus
 
 
@@ -29,3 +31,13 @@ def build_recommendation(
         weather_snapshot_json=weather_snapshot_json,
         status=RecommendationStatus.pending,
     )
+
+
+def expire_pending(db: Session, service_id: int) -> None:
+    """Mark every pending recommendation of a service as expired (caller commits). Used when the
+    inputs a recommendation was computed against (HPP, listed price) change, so a stale suggestion
+    can never be approved. Rows are kept, not deleted -- they stay in the Paper A decision log."""
+    db.query(Recommendation).filter(
+        Recommendation.service_id == service_id,
+        Recommendation.status == RecommendationStatus.pending,
+    ).update({Recommendation.status: RecommendationStatus.expired}, synchronize_session=False)

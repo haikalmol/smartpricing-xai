@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 # app/engine/weighting.py.
 from app.routers import auth, merchants, recommendations, services
 
-app = FastAPI(title="SmartPricing XAI API")
+app = FastAPI(title="SmartPricing XAI API", version="1.0.1")
 
 # Dev origins always allowed so local frontend dev keeps working against a
 # deployed backend if ever needed. FRONTEND_URL (unset locally, set on

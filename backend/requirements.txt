@@ -8,3 +8,5 @@ alembic
 bcrypt
 pyjwt
 email-validator
+holidays
+tzdata

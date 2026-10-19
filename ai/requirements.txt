@@ -17,3 +17,8 @@ joblib
 sqlalchemy
 python-dotenv
 psycopg2-binary
+# sensitivity_analysis.py imports backend/app/engine/weighting.py, which
+# imports these at module level.
+requests
+holidays
+tzdata

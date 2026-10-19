@@ -1,6 +1,6 @@
-# Env
-.env
-.env.local
+# Env (any .env* file; only the empty templates are tracked)
+.env*
+!.env.example
 
 # Python
 __pycache__/
@@ -21,3 +21,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Local-only, never published
+*.rar
+.claude/

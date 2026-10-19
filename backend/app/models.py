@@ -43,7 +43,12 @@ class Service(Base):
     id = Column(Integer, primary_key=True)
     merchant_id = Column(Integer, ForeignKey("merchant.id"), nullable=False)
     name = Column(String, nullable=False)
+    # listed_price = what customers see right now (approving a recommendation
+    # changes it). normal_price = the owner's regular price, the base every
+    # recommendation discounts from -- never touched by approval, so repeated
+    # approvals can't compound the price down toward HPP.
     listed_price = Column(Numeric(12, 2), nullable=False)
+    normal_price = Column(Numeric(12, 2), nullable=False)
     hpp = Column(Numeric(12, 2), nullable=False)
     # Soft-delete: recommendation rows reference service_id with no ON DELETE
     # CASCADE, and CLAUDE.md requires every approve/reject decision stay logged
@@ -59,6 +64,11 @@ class RecommendationStatus(str, enum.Enum):
     pending = "pending"
     approved = "approved"
     rejected = "rejected"
+    # Set by the server, never by the merchant: a pending recommendation whose
+    # suggested_price fell below the service's HPP (HPP raised after it was
+    # generated). Expired rows can't be approved -- the HPP floor has to hold
+    # at approval time, not only at generation time.
+    expired = "expired"
 
 
 class Recommendation(Base):
@@ -76,5 +86,9 @@ class Recommendation(Base):
     )
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
     responded_at = Column(DateTime(timezone=True), nullable=True)
+    # Service.listed_price right before an approval applied suggested_price to
+    # it -- NULL for pending/rejected/expired and for approvals logged before
+    # v1.0.1, when "Setuju" didn't change the catalogue price yet.
+    previous_price = Column(Numeric(12, 2), nullable=True)
 
     service = relationship("Service", back_populates="recommendations")

@@ -10,12 +10,15 @@ never a black-box score.
 mock signals. `fetch_weather` / `fetch_density` do the actual API calls and
 `generate_recommendation` wires everything together for real use.
 """
+import logging
 import os
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional
+from zoneinfo import ZoneInfo
 
+import holidays
 import requests
 
 # app.recommendation -> app.models -> app.database, which loads .env at import
@@ -26,16 +29,9 @@ BASE_DISCOUNT_PCT = Decimal(5)
 MIN_DISCOUNT_PCT = Decimal(0)
 MAX_DISCOUNT_PCT = Decimal(25)
 
-# TODO(Stage E+): moveable holidays (Idul Fitri, Idul Adha, Isra Mikraj, Nyepi,
-# waktu ibadah, dll.) depend on a lunar/lunisolar calendar and need a real
-# calendar API — not safe to hardcode. This list only covers fixed-date
-# national holidays, enough for MVP demo purposes.
-NATIONAL_HOLIDAYS_2026 = {
-    date(2026, 1, 1): "Tahun Baru Masehi",
-    date(2026, 5, 1): "Hari Buruh",
-    date(2026, 8, 17): "Hari Kemerdekaan RI",
-    date(2026, 12, 25): "Hari Raya Natal",
-}
+# Every business-logic "today" is Aceh's local date, not the server's: Render
+# runs in UTC, so 00:00-07:00 WIB would otherwise land on the previous day.
+WIB = ZoneInfo("Asia/Jakarta")
 
 _WEATHER_RULES = {
     # OpenWeather "main" category -> (discount points, impact clause in Bahasa Indonesia)
@@ -51,17 +47,30 @@ _WEATHER_DEFAULT = (0, "tidak berdampak signifikan terhadap prediksi kunjungan")
 DENSITY_HIGH_THRESHOLD = 15
 DENSITY_LOW_THRESHOLD = 5
 
+log = logging.getLogger(__name__)
+
 
 @dataclass
 class WeatherSignal:
     condition: str  # OpenWeather "main" category, e.g. "Clouds"
     description: str  # already localized (lang=id), e.g. "awan mendung"
-    temp_c: float
+    temp_c: Optional[float]
 
 
 @dataclass
 class DensitySignal:
     nearby_count: int
+
+
+# Neutral signals returned when an external API fails, so a request never
+# crashes on OpenWeather/Geoapify being down. Both score 0 points through the
+# EXISTING rules (unmapped weather condition -> _WEATHER_DEFAULT; a count
+# strictly between the density thresholds -> "normal"), so
+# compute_recommendation's scoring is untouched. generate_recommendation
+# recognises them by identity and adds a note to the rationale.
+WEATHER_UNAVAILABLE = WeatherSignal(condition="Unknown", description="data cuaca belum tersedia", temp_c=None)
+DENSITY_UNAVAILABLE = DensitySignal(nearby_count=DENSITY_LOW_THRESHOLD + 1)
+_API_ERRORS = (requests.RequestException, KeyError, IndexError, TypeError, ValueError)
 
 
 @dataclass
@@ -89,39 +98,56 @@ class WeightingResult:
 
 
 def fetch_weather(lat: float, lon: float) -> WeatherSignal:
-    key = os.environ["OPENWEATHER_API_KEY"]
-    resp = requests.get(
-        "https://api.openweathermap.org/data/2.5/weather",
-        params={"lat": lat, "lon": lon, "appid": key, "units": "metric", "lang": "id"},
-        timeout=10,
-    )
-    resp.raise_for_status()
-    data = resp.json()
-    return WeatherSignal(
-        condition=data["weather"][0]["main"],
-        description=data["weather"][0]["description"],
-        temp_c=data["main"]["temp"],
-    )
+    try:
+        key = os.environ["OPENWEATHER_API_KEY"]
+        resp = requests.get(
+            "https://api.openweathermap.org/data/2.5/weather",
+            params={"lat": lat, "lon": lon, "appid": key, "units": "metric", "lang": "id"},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        return WeatherSignal(
+            condition=data["weather"][0]["main"],
+            description=data["weather"][0]["description"],
+            temp_c=data["main"]["temp"],
+        )
+    except _API_ERRORS:
+        log.warning("OpenWeather unavailable, using neutral weather signal", exc_info=True)
+        return WEATHER_UNAVAILABLE
 
 
 def fetch_density(lat: float, lon: float, radius_m: int = 2000) -> DensitySignal:
-    key = os.environ["GEOAPIFY_API_KEY"]
-    resp = requests.get(
-        "https://api.geoapify.com/v2/places",
-        params={
-            "categories": "tourism",
-            "filter": f"circle:{lon},{lat},{radius_m}",
-            "limit": 100,
-            "apiKey": key,
-        },
-        timeout=10,
-    )
-    resp.raise_for_status()
-    return DensitySignal(nearby_count=len(resp.json()["features"]))
+    try:
+        key = os.environ["GEOAPIFY_API_KEY"]
+        resp = requests.get(
+            "https://api.geoapify.com/v2/places",
+            params={
+                "categories": "tourism",
+                "filter": f"circle:{lon},{lat},{radius_m}",
+                "limit": 100,
+                "apiKey": key,
+            },
+            timeout=10,
+        )
+        resp.raise_for_status()
+        return DensitySignal(nearby_count=len(resp.json()["features"]))
+    except _API_ERRORS:
+        log.warning("Geoapify Places unavailable, using neutral density signal", exc_info=True)
+        return DENSITY_UNAVAILABLE
+
+
+def local_date(now: Optional[datetime] = None) -> date:
+    """Today's date in WIB. `now` must be timezone-aware (injectable for tests)."""
+    return (now or datetime.now(timezone.utc)).astimezone(WIB).date()
 
 
 def check_calendar(on_date: date) -> CalendarSignal:
-    holiday_name = NATIONAL_HOLIDAYS_2026.get(on_date)
+    # Indonesian national holidays incl. lunar ones (Idul Fitri, Idul Adha,
+    # Maulid, Isra Mikraj, Nyepi, ...) for any year. Future Islamic dates are
+    # the package's estimates ("(perkiraan)") until the government SKB is out.
+    # ponytail: no cuti bersama and no waktu ibadah -- add if the paper needs them.
+    holiday_name = holidays.country_holidays("ID", years=on_date.year).get(on_date)
     return CalendarSignal(
         is_holiday=holiday_name is not None,
         holiday_name=holiday_name,
@@ -221,5 +247,21 @@ def generate_recommendation(
 ) -> WeightingResult:
     weather = fetch_weather(lat, lon)
     density = fetch_density(lat, lon)
-    calendar = check_calendar(on_date or date.today())
-    return compute_recommendation(listed_price, hpp, weather, density, calendar, location_label)
+    calendar = check_calendar(on_date or local_date())
+    result = compute_recommendation(listed_price, hpp, weather, density, calendar, location_label)
+
+    notes = []
+    if weather is WEATHER_UNAVAILABLE:
+        notes.append("data cuaca belum tersedia")
+    if density is DENSITY_UNAVAILABLE:
+        notes.append("data kepadatan lokasi belum tersedia")
+        # The neutral count is a stand-in, not a real observation -- don't let
+        # the logged contribution claim "6 tempat wisata di sekitar".
+        result.contributions = [
+            InputContribution("density", c.points, "Lokasi: Data kepadatan lokasi belum tersedia.")
+            if c.input_name == "density" else c
+            for c in result.contributions
+        ]
+    if notes:
+        result.rationale_text = f"{result.rationale_text} Catatan: {', '.join(notes)}."
+    return result
