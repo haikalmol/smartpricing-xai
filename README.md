@@ -98,6 +98,21 @@ Full details (dataset, limitations, how to reproduce each stage) are in
 model here is validated against external Bali data, not Aceh data, and does
 not cover the motorbike-rental / tour-guide categories.
 
+### Reproducing the paper analyses
+
+From `ai/` with its venv active (dataset download steps are in
+[ai/README.md](./ai/README.md)), run in this order:
+
+```bash
+python scripts/train_price_model.py        # XGBoost model on the external Bali dataset
+python scripts/generate_shap_figures.py    # SHAP summary/waterfall figures + shap_values.csv
+python scripts/sensitivity_analysis.py     # sweeps the live rule-based compute_recommendation()
+```
+
+Outputs land in `ai/outputs/figures/` and `ai/outputs/tables/`.
+`sensitivity_analysis.py` imports `backend/app/engine/weighting.py` directly,
+so it always analyses the exact scoring function the app runs.
+
 ## Backend architecture
 
 ```
