@@ -58,6 +58,11 @@ class ServiceCreate(BaseModel):
     hpp: Decimal = Field(gt=0)
 
 
+class ServiceUpdate(BaseModel):
+    name: str = Field(min_length=1)
+    listed_price: Decimal = Field(gt=0)
+
+
 class ServiceHppUpdate(BaseModel):
     hpp: Decimal = Field(gt=0)
 
@@ -83,6 +88,7 @@ class RecommendationOut(BaseModel):
     status: str
     created_at: datetime
     responded_at: Optional[datetime]
+    previous_price: Optional[Decimal] = None
 
 
 class RecommendationRespond(BaseModel):

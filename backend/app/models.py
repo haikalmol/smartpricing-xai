@@ -81,5 +81,9 @@ class Recommendation(Base):
     )
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
     responded_at = Column(DateTime(timezone=True), nullable=True)
+    # Service.listed_price right before an approval applied suggested_price to
+    # it -- NULL for pending/rejected/expired and for approvals logged before
+    # v1.0.1, when "Setuju" didn't change the catalogue price yet.
+    previous_price = Column(Numeric(12, 2), nullable=True)
 
     service = relationship("Service", back_populates="recommendations")

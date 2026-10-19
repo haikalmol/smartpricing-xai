@@ -5,7 +5,7 @@ from app.auth import get_current_merchant
 from app.database import get_db
 from app.models import Merchant, Service
 from app.recommendation import expire_pending
-from app.schemas import ServiceCreate, ServiceHppUpdate, ServiceOut
+from app.schemas import ServiceCreate, ServiceHppUpdate, ServiceOut, ServiceUpdate
 
 router = APIRouter(prefix="/services", tags=["services"])
 
@@ -30,6 +30,28 @@ def create_service(
 ):
     service = Service(merchant_id=current_merchant.id, **payload.model_dump())
     db.add(service)
+    db.commit()
+    db.refresh(service)
+    return service
+
+
+@router.put("/{service_id}", response_model=ServiceOut)
+def update_service(
+    service_id: int,
+    payload: ServiceUpdate,
+    current_merchant: Merchant = Depends(get_current_merchant),
+    db: Session = Depends(get_db),
+):
+    service = db.get(Service, service_id)
+    if service is None or service.merchant_id != current_merchant.id or not service.is_active:
+        raise HTTPException(status_code=404, detail="Layanan tidak ditemukan")
+    if service.hpp >= payload.listed_price:
+        raise HTTPException(status_code=422, detail="Harga jual harus lebih tinggi dari HPP")
+    if payload.listed_price != service.listed_price:
+        # Pending suggestion's discount was computed off the old price.
+        expire_pending(db, service.id)
+    service.name = payload.name
+    service.listed_price = payload.listed_price
     db.commit()
     db.refresh(service)
     return service

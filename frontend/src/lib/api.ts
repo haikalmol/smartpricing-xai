@@ -43,9 +43,10 @@ export interface Recommendation {
   suggested_price: string;
   rationale_text: string;
   weather_snapshot_json: Record<string, unknown> | null;
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "approved" | "rejected" | "expired";
   created_at: string;
   responded_at: string | null;
+  previous_price: string | null;
 }
 
 export interface PendingRecommendation {

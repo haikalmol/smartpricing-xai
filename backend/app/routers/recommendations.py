@@ -121,6 +121,10 @@ def respond_recommendation(
                    "Muat ulang untuk mendapatkan rekomendasi baru.",
         )
 
+    if payload.status == "approved":
+        # "Setuju" applies the price -- same commit as the decision log row.
+        recommendation.previous_price = recommendation.service.listed_price
+        recommendation.service.listed_price = recommendation.suggested_price
     recommendation.status = RecommendationStatus(payload.status)
     recommendation.responded_at = datetime.now(timezone.utc)
     db.commit()

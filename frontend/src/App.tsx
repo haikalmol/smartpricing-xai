@@ -337,6 +337,8 @@ function SaranAI({
       .then(() => {
         setDecision(status === "approved" ? "setuju" : "tolak");
         loadPending();
+        // Approval changed the service's listed_price server-side.
+        if (status === "approved") onRetryServices();
         setTimeout(() => {
           if (selectedServiceId !== null) loadRecommendation(selectedServiceId);
         }, 2000);
