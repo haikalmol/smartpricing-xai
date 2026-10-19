@@ -59,8 +59,10 @@ class ServiceCreate(BaseModel):
 
 
 class ServiceUpdate(BaseModel):
-    name: str = Field(min_length=1)
-    listed_price: Decimal = Field(gt=0)
+    # Omitted field = unchanged.
+    name: Optional[str] = Field(default=None, min_length=1)
+    normal_price: Optional[Decimal] = Field(default=None, gt=0)
+    listed_price: Optional[Decimal] = Field(default=None, gt=0)
 
 
 class ServiceHppUpdate(BaseModel):
@@ -74,6 +76,7 @@ class ServiceOut(BaseModel):
     merchant_id: int
     name: str
     listed_price: Decimal
+    normal_price: Decimal
     hpp: Decimal
 
 

@@ -28,7 +28,7 @@ def create_service(
     current_merchant: Merchant = Depends(get_current_merchant),
     db: Session = Depends(get_db),
 ):
-    service = Service(merchant_id=current_merchant.id, **payload.model_dump())
+    service = Service(merchant_id=current_merchant.id, normal_price=payload.listed_price, **payload.model_dump())
     db.add(service)
     db.commit()
     db.refresh(service)
@@ -45,13 +45,14 @@ def update_service(
     service = db.get(Service, service_id)
     if service is None or service.merchant_id != current_merchant.id or not service.is_active:
         raise HTTPException(status_code=404, detail="Layanan tidak ditemukan")
-    if service.hpp >= payload.listed_price:
-        raise HTTPException(status_code=422, detail="Harga jual harus lebih tinggi dari HPP")
-    if payload.listed_price != service.listed_price:
-        # Pending suggestion's discount was computed off the old price.
+    for price in (payload.normal_price, payload.listed_price):
+        if price is not None and price <= service.hpp:
+            raise HTTPException(status_code=422, detail="Harga harus lebih tinggi dari HPP")
+    if payload.normal_price is not None and payload.normal_price != service.normal_price:
+        # Pending suggestion's discount was computed off the old normal price.
         expire_pending(db, service.id)
-    service.name = payload.name
-    service.listed_price = payload.listed_price
+    for field, value in payload.model_dump(exclude_none=True).items():
+        setattr(service, field, value)
     db.commit()
     db.refresh(service)
     return service

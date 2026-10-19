@@ -43,7 +43,12 @@ class Service(Base):
     id = Column(Integer, primary_key=True)
     merchant_id = Column(Integer, ForeignKey("merchant.id"), nullable=False)
     name = Column(String, nullable=False)
+    # listed_price = what customers see right now (approving a recommendation
+    # changes it). normal_price = the owner's regular price, the base every
+    # recommendation discounts from -- never touched by approval, so repeated
+    # approvals can't compound the price down toward HPP.
     listed_price = Column(Numeric(12, 2), nullable=False)
+    normal_price = Column(Numeric(12, 2), nullable=False)
     hpp = Column(Numeric(12, 2), nullable=False)
     # Soft-delete: recommendation rows reference service_id with no ON DELETE
     # CASCADE, and CLAUDE.md requires every approve/reject decision stay logged

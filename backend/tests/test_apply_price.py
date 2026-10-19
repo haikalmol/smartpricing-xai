@@ -46,8 +46,8 @@ def test_edit_service_validates_and_checks_ownership(client, merchant_headers, p
     service_id, rec_id = pending
     ok = client.put(f"/services/{service_id}", json={"name": "Kamar AC", "listed_price": 120000}, headers=merchant_headers)
     assert ok.status_code == 200 and ok.json()["name"] == "Kamar AC"
-    # price change makes the pending suggestion stale
-    assert db_session().get(Recommendation, rec_id).status.value == "expired"
+    # recommendations are based on normal_price, so a listed_price edit doesn't make them stale
+    assert db_session().get(Recommendation, rec_id).status.value == "pending"
 
     below_hpp = client.put(f"/services/{service_id}", json={"name": "Kamar", "listed_price": 40000}, headers=merchant_headers)
     assert below_hpp.status_code == 422

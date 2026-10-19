@@ -44,7 +44,7 @@ def current_recommendation(
                 detail="Lokasi usaha belum dapat dipetakan, mohon perjelas alamat Anda di halaman Akun.",
             )
         result = generate_recommendation(
-            service.listed_price,
+            service.normal_price,  # not listed_price: see Service.normal_price
             service.hpp,
             current_merchant.latitude,
             current_merchant.longitude,
