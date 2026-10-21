@@ -40,13 +40,28 @@ def _reencode_credentials(url: str) -> str:
     return urlunsplit((parts.scheme, f"{safe_userinfo}@{hostport}", parts.path, parts.query, parts.fragment))
 
 
+def _force_psycopg2(url: str) -> str:
+    """Pin any Postgres URL to the one driver requirements.txt installs (psycopg2).
+
+    v1.0.1 production outage: Render's DATABASE_URL arrived as
+    postgresql+psycopg://... (psycopg v3), so SQLAlchemy tried `import psycopg`
+    and the app crashed at startup. Connection strings copied from dashboards
+    come as postgres://, postgresql://, or postgresql+<driver>:// -- normalise
+    them all here instead of trusting whichever form was pasted.
+    """
+    scheme, sep, rest = url.partition("://")
+    if sep and scheme.split("+")[0] in ("postgres", "postgresql"):
+        return f"postgresql+psycopg2://{rest}"
+    return url
+
+
 def _build_database_url() -> str:
     # DATABASE_URL set directly (Render/Railway env var, or a Supabase URI
     # pasted by hand) takes precedence over the split vars -- but its
     # credentials get the same re-encoding treatment as the split-var path,
     # not trusted as already-safe.
     if os.environ.get("DATABASE_URL"):
-        return _reencode_credentials(os.environ["DATABASE_URL"])
+        return _force_psycopg2(_reencode_credentials(os.environ["DATABASE_URL"]))
 
     db_user = os.environ.get("DB_USER")
     db_password = os.environ.get("DB_PASSWORD")
@@ -59,7 +74,7 @@ def _build_database_url() -> str:
         # Paste the raw password into .env as-is; no manual encoding needed,
         # including after a future password rotation.
         return (
-            f"postgresql://{quote_plus(db_user)}:{quote_plus(db_password)}"
+            f"postgresql+psycopg2://{quote_plus(db_user)}:{quote_plus(db_password)}"
             f"@{db_host}:{db_port}/{db_name}"
         )
 
