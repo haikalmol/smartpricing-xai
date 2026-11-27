@@ -1,0 +1,110 @@
+{
+ "bins4_mono1_iv0.02": {
+  "factors": 13,
+  "AUC": 0.766,
+  "stmt_top1_max_all": 78.5,
+  "stmt_set_max_all": 52.4,
+  "stmt_set_cut_all": 45.8,
+  "char_set_max_all": 25.6,
+  "favF1_max": 6.3
+ },
+ "bins4_mono1_iv0.1": {
+  "factors": 11,
+  "AUC": 0.765,
+  "stmt_top1_max_all": 82.5,
+  "stmt_set_max_all": 50.8,
+  "stmt_set_cut_all": 50.7,
+  "char_set_max_all": 29.5,
+  "favF1_max": 18.3
+ },
+ "bins4_mono0_iv0.02": {
+  "factors": 13,
+  "AUC": 0.766,
+  "stmt_top1_max_all": 81.2,
+  "stmt_set_max_all": 51.6,
+  "stmt_set_cut_all": 55.2,
+  "char_set_max_all": 34.6,
+  "favF1_max": 11.2
+ },
+ "bins4_mono0_iv0.1": {
+  "factors": 11,
+  "AUC": 0.765,
+  "stmt_top1_max_all": 87.9,
+  "stmt_set_max_all": 50.3,
+  "stmt_set_cut_all": 56.2,
+  "char_set_max_all": 31.7,
+  "favF1_max": 11.6
+ },
+ "bins6_mono1_iv0.02": {
+  "factors": 13,
+  "AUC": 0.766,
+  "stmt_top1_max_all": 80.2,
+  "stmt_set_max_all": 49.1,
+  "stmt_set_cut_all": 48.2,
+  "char_set_max_all": 24.5,
+  "favF1_max": 24.9
+ },
+ "bins6_mono1_iv0.1": {
+  "factors": 11,
+  "AUC": 0.767,
+  "stmt_top1_max_all": 79.8,
+  "stmt_set_max_all": 50.5,
+  "stmt_set_cut_all": 45.1,
+  "char_set_max_all": 29.8,
+  "favF1_max": 20.2
+ },
+ "bins6_mono0_iv0.02": {
+  "factors": 13,
+  "AUC": 0.766,
+  "stmt_top1_max_all": 85.2,
+  "stmt_set_max_all": 47.9,
+  "stmt_set_cut_all": 50.4,
+  "char_set_max_all": 30.8,
+  "favF1_max": 27.1
+ },
+ "bins6_mono0_iv0.1": {
+  "factors": 11,
+  "AUC": 0.766,
+  "stmt_top1_max_all": 85.7,
+  "stmt_set_max_all": 47.3,
+  "stmt_set_cut_all": 52.9,
+  "char_set_max_all": 33.4,
+  "favF1_max": 26.1
+ },
+ "bins8_mono1_iv0.02": {
+  "factors": 13,
+  "AUC": 0.767,
+  "stmt_top1_max_all": 80.5,
+  "stmt_set_max_all": 49.8,
+  "stmt_set_cut_all": 42.3,
+  "char_set_max_all": 24.8,
+  "favF1_max": 24.2
+ },
+ "bins8_mono1_iv0.1": {
+  "factors": 11,
+  "AUC": 0.767,
+  "stmt_top1_max_all": 81.0,
+  "stmt_set_max_all": 50.5,
+  "stmt_set_cut_all": 44.0,
+  "char_set_max_all": 30.2,
+  "favF1_max": 18.9
+ },
+ "bins8_mono0_iv0.02": {
+  "factors": 13,
+  "AUC": 0.766,
+  "stmt_top1_max_all": 85.5,
+  "stmt_set_max_all": 48.4,
+  "stmt_set_cut_all": 52.1,
+  "char_set_max_all": 27.7,
+  "favF1_max": 24.8
+ },
+ "bins8_mono0_iv0.1": {
+  "factors": 11,
+  "AUC": 0.766,
+  "stmt_top1_max_all": 84.8,
+  "stmt_set_max_all": 46.4,
+  "stmt_set_cut_all": 50.4,
+  "char_set_max_all": 30.5,
+  "favF1_max": 25.9
+ }
+}
